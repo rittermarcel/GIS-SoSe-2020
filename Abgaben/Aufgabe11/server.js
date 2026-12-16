@@ -7,23 +7,27 @@ const Mongo = require("mongodb");
 var Aufgabe11;
 (function (Aufgabe11) {
     let studentList;
-    let databaseUrl = "mongodb+srv://gisuser2020:dv1Y6ayeEBvevpAf@marcelgis.1jm82.mongodb.net/Test?retryWrites=true&w=majority";
-    //let databaseUrl: string = "mongodb://localhost: 27017";
+    const databaseUrl = process.env.MONGODB_URI;
+    if (!databaseUrl)
+        throw new Error("Set MONGODB_URI before starting the server.");
     console.log("Starting server");
     //Port Number wird unter port gespeichert
     let port = Number(process.env.PORT);
     //Wenn port nicht erreichbar, wird Wert 8100 vergeben
     if (!port)
         port = 8100;
-    connectToDatabase(databaseUrl);
     //Server und Listener erstellen
     let server = Http.createServer();
     server.addListener("request", handleRequest);
     server.addListener("listening", handleListen);
-    server.listen(port);
+    connectToDatabase(databaseUrl)
+        .then(() => server.listen(port))
+        .catch(() => {
+        console.error("Could not connect to MongoDB.");
+        process.exitCode = 1;
+    });
     async function connectToDatabase(_url) {
-        let options = { useNewUrlParser: true, useUnifiedTopology: true };
-        let mongoClient = new Mongo.MongoClient(_url, options);
+        let mongoClient = new Mongo.MongoClient(_url);
         await mongoClient.connect();
         studentList = mongoClient.db("Test").collection("Students");
         console.log("Database connection ", studentList != undefined);
@@ -45,5 +49,5 @@ var Aufgabe11;
         }
         _response.end();
     }
-})(Aufgabe11 = exports.Aufgabe11 || (exports.Aufgabe11 = {}));
+})(Aufgabe11 || (exports.Aufgabe11 = Aufgabe11 = {}));
 //# sourceMappingURL=server.js.map

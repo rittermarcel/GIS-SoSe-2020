@@ -5,7 +5,6 @@ const Http = require("http");
 const Url = require("url");
 var Aufgabe9;
 (function (Aufgabe9) {
-    //mongodb+srv://gisuser2020:<password>@marcelgis.1jm82.mongodb.net/<dbname>?retryWrites=true&w=majority
     console.log("Starting server");
     //Port Number wird unter port gespeichert
     let port = Number(process.env.PORT);
@@ -40,5 +39,5 @@ var Aufgabe9;
         }
         _response.end();
     }
-})(Aufgabe9 = exports.Aufgabe9 || (exports.Aufgabe9 = {}));
+})(Aufgabe9 || (exports.Aufgabe9 = Aufgabe9 = {}));
 //# sourceMappingURL=server.js.map

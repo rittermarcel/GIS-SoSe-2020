@@ -4,11 +4,13 @@
   "description": "",
   "main": "index.js",
   "dependencies": {
-    "@types/mongodb": "^3.5.25",
-    "mongodb": "^3.5.9"
+    "mongodb": "^7.9.0"
   },
   "devDependencies": {
-    "@types/node": "^14.0.13"
+    "@types/node": "^24.10.1"
+  },
+  "engines": {
+    "node": ">=20.19.0"
   },
   "scripts": {
     "start": "node Abgaben/endprojekt/server.js remote"
