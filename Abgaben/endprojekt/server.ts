@@ -4,9 +4,9 @@ import * as Mongo from "mongodb";
 export namespace endprojekt {
 
       let bestellungen: Mongo.Collection;
-      let databaseUrl: string = "mongodb+srv://gisuser2020:dv1Y6ayeEBvevpAf@marcelgis.1jm82.mongodb.net/";
-      //let databaseUrl: string = "mongodb://localhost: 27017";
-//mongodb+srv://gisuser2020:<password>@marcelgis.1jm82.mongodb.net/<dbname>?retryWrites=true&w=majority
+      const databaseUrl = process.env.MONGODB_URI;
+      if (!databaseUrl)
+        throw new Error("Set MONGODB_URI before starting the server.");
       console.log("Starting server");
       //Port Number wird unter port gespeichert
       let port: number = Number(process.env.PORT);
@@ -14,16 +14,19 @@ export namespace endprojekt {
       if (!port)
         port = 8100;
 
-      connectToDatabase(databaseUrl);
     //Server und Listener erstellen
       let server: Http.Server = Http.createServer();
       server.addListener("request", handleRequest);
       server.addListener("listening", handleListen);
-      server.listen(port);
+      connectToDatabase(databaseUrl)
+        .then(() => server.listen(port))
+        .catch(() => {
+          console.error("Could not connect to MongoDB.");
+          process.exitCode = 1;
+        });
     
       async function connectToDatabase(_url: string): Promise<void> {
-        let options: Mongo.MongoClientOptions = {useNewUrlParser: true, useUnifiedTopology: true};
-        let mongoClient: Mongo.MongoClient = new Mongo.MongoClient(_url, options);
+        let mongoClient: Mongo.MongoClient = new Mongo.MongoClient(_url);
         await mongoClient.connect();
 
         bestellungen = mongoClient.db("Eisdiele").collection("bestellungen");

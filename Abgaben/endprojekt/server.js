@@ -7,24 +7,27 @@ const Mongo = require("mongodb");
 var endprojekt;
 (function (endprojekt) {
     let bestellungen;
-    let databaseUrl = "mongodb+srv://gisuser2020:dv1Y6ayeEBvevpAf@marcelgis.1jm82.mongodb.net/";
-    //let databaseUrl: string = "mongodb://localhost: 27017";
-    //mongodb+srv://gisuser2020:<password>@marcelgis.1jm82.mongodb.net/<dbname>?retryWrites=true&w=majority
+    const databaseUrl = process.env.MONGODB_URI;
+    if (!databaseUrl)
+        throw new Error("Set MONGODB_URI before starting the server.");
     console.log("Starting server");
     //Port Number wird unter port gespeichert
     let port = Number(process.env.PORT);
     //Wenn port nicht erreichbar, wird Wert 8100 vergeben
     if (!port)
         port = 8100;
-    connectToDatabase(databaseUrl);
     //Server und Listener erstellen
     let server = Http.createServer();
     server.addListener("request", handleRequest);
     server.addListener("listening", handleListen);
-    server.listen(port);
+    connectToDatabase(databaseUrl)
+        .then(() => server.listen(port))
+        .catch(() => {
+        console.error("Could not connect to MongoDB.");
+        process.exitCode = 1;
+    });
     async function connectToDatabase(_url) {
-        let options = { useNewUrlParser: true, useUnifiedTopology: true };
-        let mongoClient = new Mongo.MongoClient(_url, options);
+        let mongoClient = new Mongo.MongoClient(_url);
         await mongoClient.connect();
         bestellungen = mongoClient.db("Eisdiele").collection("bestellungen");
         console.log("Database connection ", bestellungen != undefined);
@@ -55,5 +58,5 @@ var endprojekt;
         }
         _response.end();
     }
-})(endprojekt = exports.endprojekt || (exports.endprojekt = {}));
+})(endprojekt || (exports.endprojekt = endprojekt = {}));
 //# sourceMappingURL=server.js.map
